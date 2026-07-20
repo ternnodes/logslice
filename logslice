@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+import re, sys, collections
+
+LINE = re.compile(r'(?P<ip>\S+) .* "(?P<m>\S+) (?P<p>\S+)[^"]*" (?P<s>\d{3})')
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "top"
+    path = sys.argv[-1]
+    rows = []
+    for line in open(path, errors="replace"):
+        m = LINE.match(line)
+        if m:
+            rows.append(m.groupdict())
+    if cmd == "errors":
+        for r in rows:
+            if r["s"].startswith(("4", "5")):
+                print(r["s"], r["p"])
+    else:
+        c = collections.Counter(r["p"] for r in rows)
+        for p, n in c.most_common(10):
+            print(f"{n:>6}  {p}")
+
+if __name__ == "__main__":
+    main()
